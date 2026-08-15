@@ -268,7 +268,7 @@
 
   <div id="content"></div>
 
-  <footer>Textos bíblicos via bolls.life · Reflexões geradas por IA — use como ponto de partida, não substituto do estudo pessoal.</footer>
+  <footer>Textos bíblicos via bolls.life · Reflexões e orações são um ponto de partida, não substituto do estudo pessoal.</footer>
 </div>
 
 <script>
@@ -315,34 +315,47 @@ async function fetchVerseOfTheDay(){
   };
 }
 
+// Banco local de orações e reflexões pré-escritas (sem depender de IA/API paga).
+// São genéricas o suficiente para combinar com qualquer versículo, e o app
+// sorteia um conjunto diferente a cada vez para trazer variedade.
+const DEVOTIONAL_TEMPLATES = [
+  {
+    oracao_inicial: "Senhor, aquieto meu coração diante de ti. Tira de mim a pressa e a distração, e abre meus ouvidos para ouvir o que queres me dizer hoje.",
+    reflexao: "Essa palavra não chegou até você por acaso. Muitas vezes lemos um texto assim rapidamente, mas hoje vale a pena parar e perguntar: o que isso revela sobre o caráter de Deus? E o que isso muda em como eu vivo hoje?",
+    aplicacao: "Escolha uma frase desse versículo e repita-a mentalmente ao longo do dia, especialmente nos momentos de pressa ou ansiedade.",
+    oracao_final: "Obrigado, Deus, por essa palavra. Ajuda-me a não apenas ouvi-la, mas vivê-la hoje. Que ela more em mim além desses minutos."
+  },
+  {
+    oracao_inicial: "Pai, venho a ti como estou — cansado ou esperançoso, apressado ou em paz. Fala comigo através da tua Palavra.",
+    reflexao: "É fácil ler a Bíblia como quem lê uma notícia: rápido e sem se deixar tocar. Mas essa passagem convida a algo mais devagar. Releia-a uma segunda vez, mais devagar, e note qual palavra ou imagem chama mais sua atenção.",
+    aplicacao: "Pense em uma pessoa da sua vida que precisa ouvir algo parecido com o que você acabou de ler. Considere compartilhar isso com ela hoje.",
+    oracao_final: "Que essa palavra não fique só na minha mente, mas alcance meu coração e minhas escolhas de hoje. Amém."
+  },
+  {
+    oracao_inicial: "Deus, eu preciso de ti hoje. Antes de qualquer tarefa ou preocupação, quero te ouvir primeiro.",
+    reflexao: "Textos bíblicos como esse costumam carregar mais do que parecem à primeira vista. Não tente entender tudo de uma vez — apenas fique com uma ideia central que esse versículo te trouxe agora.",
+    aplicacao: "Escreva em uma frase o que esse versículo significa para você hoje, com suas próprias palavras. Guarde essa frase para reler mais tarde.",
+    oracao_final: "Senhor, obrigado por esse momento contigo. Vai comigo pelo resto do dia e me lembra dessa palavra quando eu precisar."
+  },
+  {
+    oracao_inicial: "Aqui estou, Senhor. Quieto meu corpo e minha mente por alguns minutos só para estar contigo.",
+    reflexao: "Às vezes a fé não é sobre entender tudo, mas sobre confiar mesmo sem todas as respostas. Deixe essa passagem te lembrar de que você não está sozinho nisso.",
+    aplicacao: "Identifique uma preocupação específica que você está carregando hoje e entregue-a conscientemente a Deus em oração agora.",
+    oracao_final: "Obrigado por seres fiel mesmo quando eu não entendo tudo. Confio em ti para o restante deste dia."
+  },
+  {
+    oracao_inicial: "Senhor, minha mente está cheia de tarefas e pensamentos. Ajuda-me a esvaziar espaço para ti nos próximos minutos.",
+    reflexao: "Toda palavra das Escrituras carrega um convite: não apenas para saber mais sobre Deus, mas para conhecê-lo mais de perto. O que esse versículo revela sobre quem Ele é?",
+    aplicacao: "Antes de continuar seu dia, agradeça a Deus por três coisas específicas — pode ser algo simples do seu dia a dia.",
+    oracao_final: "Que a lembrança dessa palavra volte à minha mente ao longo do dia, Senhor. Obrigado por este tempo contigo."
+  }
+];
+
 async function generateDevotional(verseRef, verseText){
-  const prompt = `Você está ajudando a montar um devocional curto chamado "7 Minutos com Deus", em português do Brasil, cristão, tom caloroso e acessível (não denominacional específico).
-
-Versículo do dia: ${verseRef} — "${verseText}"
-
-Gere um JSON (APENAS o JSON, sem markdown, sem texto antes ou depois) com estes campos:
-{
-  "oracao_inicial": "uma oração curta (2-3 frases) para abrir o momento, pedindo abertura de coração para ouvir Deus",
-  "reflexao": "uma reflexão de 3-4 frases curtas sobre o versículo, prática e sem jargão teológico complicado",
-  "aplicacao": "uma pergunta ou ação concreta (1-2 frases) para a pessoa aplicar isso hoje",
-  "oracao_final": "uma oração curta (2-3 frases) de encerramento, agradecendo e pedindo força para viver o que foi refletido"
-}`;
-
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-6",
-      max_tokens: 1000,
-      messages: [{ role: "user", content: prompt }]
-    })
-  });
-  if(!response.ok) throw new Error('Falha ao gerar devocional');
-  const data = await response.json();
-  const textBlock = data.content.find(b => b.type === 'text');
-  let raw = textBlock ? textBlock.text : '{}';
-  raw = raw.replace(/```json|```/g,'').trim();
-  return JSON.parse(raw);
+  // Simula um pequeno tempo de preparo para manter a sensação de "algo sendo preparado"
+  await new Promise(resolve => setTimeout(resolve, 400));
+  const pick = DEVOTIONAL_TEMPLATES[Math.floor(Math.random() * DEVOTIONAL_TEMPLATES.length)];
+  return pick;
 }
 
 // ---------- Rendering ----------
